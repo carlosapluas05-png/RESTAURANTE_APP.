@@ -1,48 +1,87 @@
 from modelos.producto import Producto
-from modelos.bebida import Bebida
-from modelos.cliente import Cliente
+from modelos.usuario import Usuario
+
 
 class Restaurante:
-    def __init__(self):
-        self._productos: list[Producto] = []
-        self._clientes: list[Cliente] = []
+    def __init__(self) -> None:
+        # LISTAS: almacenan colecciones dinámicas de objetos
+        self.productos: list[Producto] = []
+        self.usuarios: list[Usuario] = []
+
+    # ==============================
+    # PRODUCTOS
+    # ==============================
 
     def registrar_producto(self, producto: Producto) -> bool:
-        for p in self._productos:
-            if p.codigo == producto.codigo:
-                print(f" Error: Ya existe un producto con el código {producto.codigo}")
-                return False
-        self._productos.append(producto)
-        print(f"Producto registrado exitosamente!")
+        """Registra un producto evitando códigos duplicados."""
+        if self.buscar_producto(producto.codigo) is not None:
+            return False
+
+        self.productos.append(producto)
         return True
 
-    def registrar_cliente(self, cliente: Cliente) -> bool:
-        for c in self._clientes:
-            if c.identificacion == cliente.identificacion:
-                print(f" Error: Ya existe un cliente con la identificación {cliente.identificacion}")
-                return False
-        self._clientes.append(cliente)
-        print(f"Cliente registrado exitosamente!")
+    def buscar_producto(self, codigo: str) -> Producto | None:
+        """Busca un producto mediante su código."""
+        for producto in self.productos:
+            if producto.codigo == codigo:
+                return producto
+
+        return None
+
+    def actualizar_producto(
+        self,
+        codigo: str,
+        nombre: str,
+        categoria: str,
+        precio: float
+    ) -> bool:
+        """Actualiza los datos de un producto."""
+        producto = self.buscar_producto(codigo)
+
+        if producto is None:
+            return False
+
+        producto.nombre = nombre
+        producto.categoria = categoria
+        producto.precio = precio
+
         return True
 
-    def listar_productos(self) -> None:
-        if not self._productos:
-            print("\n No hay productos registrados")
-            return
-        print("\n" + "="*50)
-        print("lISTA DE PRODUCTOS")
-        print("="*50)
-        for indice, producto in enumerate(self._productos, 1):
-            print(f"\n--- Producto {indice} ---")
-            print(producto.mostrar_informacion())
+    def eliminar_producto(self, codigo: str) -> bool:
+        """Elimina un producto mediante su código."""
+        producto = self.buscar_producto(codigo)
 
-    def listar_clientes(self) -> None:
-        if not self._clientes:
-            print("\n No hay clientes registrados")
-            return
-        print("\n" + "="*50)
-        print("LISTA DE CLIENTES")
-        print("="*50)
-        for indice, cliente in enumerate(self._clientes, 1):
-            print(f"\n--- Cliente {indice} ---")
-            print(cliente.mostrar_informacion())
+        if producto is None:
+            return False
+
+        self.productos.remove(producto)
+        return True
+
+    def listar_productos(self) -> list[Producto]:
+        """Devuelve la lista de productos."""
+        return self.productos.copy()
+
+    # ==============================
+    # USUARIOS
+    # ==============================
+
+    def registrar_usuario(self, usuario: Usuario) -> bool:
+        """Registra un usuario evitando identificaciones duplicadas."""
+        for usuario_registrado in self.usuarios:
+            if usuario_registrado.identificacion == usuario.identificacion:
+                return False
+
+        self.usuarios.append(usuario)
+        return True
+
+    def listar_usuarios(self) -> list[Usuario]:
+        """Devuelve la lista de usuarios."""
+        return self.usuarios.copy()
+
+    # ==============================
+    # CONJUNTO
+    # ==============================
+
+    def obtener_categorias(self) -> set[str]:
+        """Obtiene las categorías únicas de los productos."""
+        return {producto.categoria for producto in self.productos}
